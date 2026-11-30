@@ -127,9 +127,9 @@ handshake, and this crate's whole claim is that it does not simulate.
 Responder                                    Initiator
   (id_sk, id_pk) long-term
   (kem_sk, kem_pk) ephemeral
-  sig = Sign(id_sk, H(transcript))
-       -- ResponderHello{id_pk, kem_pk, sig} -->
-                                  verify sig over H(transcript), pin id_pk
+  sig = Sign(id_sk, H(hello context))
+       -- ResponderHello{sig_suite, id_pk, kem_pk, sig} -->
+                                  verify sig over H(hello context), pin id_pk
                                   (ss, ct) = Encap(kem_pk)
        <-------- InitiatorReply{ct} ----------
   ss = Decap(kem_sk, ct)
@@ -137,9 +137,10 @@ Responder                                    Initiator
   root = HKDF(ss, "handshake" || H(full transcript))
 ```
 
-Responder-authenticated, initiator-anonymous — the shape of TLS with server-only
-certificates. The transcript hash is signed *and* bound into every AEAD as
-associated data, so a frame lifted from another session fails its tag check.
+The hello context covers the KEM, signature suite, responder identity key and
+ephemeral KEM key. The responder signs that hash. The finalized transcript also
+covers the signature and the initiator's KEM ciphertext. Its hash enters key
+derivation and AEAD associated data.
 
 ## Layout
 

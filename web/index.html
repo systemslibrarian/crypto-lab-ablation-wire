@@ -75,7 +75,7 @@
   --hex-length: #4c7bb8;
   --hex-ct: #454e5e;
   --hex-tag: #b8863b;
-  --hex-pad: #b6bfcd;
+  --hex-pad: #615c72;
   --hex-pt: #c4453a;
 
   --fs-xs: 0.75rem;
@@ -130,7 +130,7 @@
     --hex-length: #7aa5d9;
     --hex-ct: #a8b3c4;
     --hex-tag: #d4a355;
-    --hex-pad: #4a5464;
+    --hex-pad: #9b9aaa;
     --hex-pt: #e2695c;
 
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
@@ -149,7 +149,7 @@
   --bad: #c4453a; --bad-wash: #fbe9e7; --bad-ink: #a5342b;
   --warn: #b8863b; --warn-wash: #f9f0e0; --warn-ink: #855e1d;
   --hex-framing: #7a6ea8; --hex-length: #4c7bb8; --hex-ct: #454e5e;
-  --hex-tag: #b8863b; --hex-pad: #b6bfcd; --hex-pt: #c4453a;
+  --hex-tag: #b8863b; --hex-pad: #615c72; --hex-pt: #c4453a;
   --shadow: 0 1px 2px rgba(20, 28, 44, 0.06), 0 4px 12px rgba(20, 28, 44, 0.04);
 }
 /* "Restated at the token level" has to mean every token the other theme moves,
@@ -171,7 +171,7 @@
   --bad: #e2695c; --bad-wash: #2c1a19; --bad-ink: #e2695c;
   --warn: #d4a355; --warn-wash: #2a2216; --warn-ink: #d4a355;
   --hex-framing: #a99ad8; --hex-length: #7aa5d9; --hex-ct: #a8b3c4;
-  --hex-tag: #d4a355; --hex-pad: #4a5464; --hex-pt: #e2695c;
+  --hex-tag: #d4a355; --hex-pad: #9b9aaa; --hex-pt: #e2695c;
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
@@ -996,10 +996,12 @@ python3 -m http.server -d web 8080</pre>
     <div class="labbar-tools">
       <!-- The address bar already carries the configuration; this is the
            convenience, not the mechanism. -->
-      <button type="button" class="ghost" id="copy-link">Copy link</button>
+      <button type="button" class="ghost" id="copy-link" aria-describedby="share-warning">Copy link</button>
       <button type="button" class="ghost" id="reset">Reset</button>
     </div>
   </div>
+
+  <p class="hint" id="share-warning">The address bar and copied link include both edited messages in readable text. Use only fictional classroom messages.</p>
 
   <!-- How the page works, said once. Everything below the lab card is a live
        channel, and a reader who does not know that reads the console as
@@ -1091,11 +1093,11 @@ python3 -m http.server -d web 8080</pre>
       <div class="body" style="display:flex;flex-direction:column;gap:0.85rem">
         <div class="field">
           <label for="msg1">Message 1</label>
-          <input type="text" id="msg1" value="Request immediate air support at grid 214 by 0600." />
+          <input type="text" id="msg1" aria-describedby="share-warning" value="Request immediate air support at grid 214 by 0600." />
         </div>
         <div class="field">
           <label for="msg2">Message 2</label>
-          <input type="text" id="msg2" value="Enemy armour massing north of the ridge line tonight." />
+          <input type="text" id="msg2" aria-describedby="share-warning" value="Enemy armour massing north of the ridge line tonight." />
           <span class="hint">Sent on the same channel. The <span class="term-wrap"><button type="button" class="term" data-term="ratchet">ratchet</button><span class="term-def"></span></span> and the two-time pad are both claims about consecutive messages, so one is not enough to show either.</span>
         </div>
         <div class="field">
@@ -1338,7 +1340,7 @@ const LAYERS = [
   { key: "transport", group: "group-1942", name: "Transport obfuscation",
     sub: "1942: a rare unwritten language", impl: "transport" },
   { key: "authenticate", group: "group-absent", name: "Peer authentication",
-    sub: "Ed25519 over the transcript, pinned", impl: "identity" },
+    sub: "Verify a signed responder hello against the pinned identity", impl: "identity" },
   { key: "ratchet", group: "group-absent", name: "Symmetric ratchet",
     sub: "A fresh key per message", impl: "ratchet" },
   { key: "nonceReuse", group: "group-fault", name: "Repeat the nonce",
@@ -1755,6 +1757,7 @@ function buildLab() {
 
   $("copy-link").addEventListener("click", async () => {
     const btn = $("copy-link");
+    writeHash();
     try {
       await navigator.clipboard.writeText(location.href);
       btn.textContent = "Copied";
@@ -2363,11 +2366,11 @@ const KIND_LABELS = {
 function renderWire(r) {
   const frame = r.frames[activeFrame];
 
-  const overhead = frame.wireLen - r.plaintextLen;
+  const overhead = frame.wireLen - frame.plaintextLen;
   $("wire-meta").innerHTML = "";
   const metrics = [
     ["wire", `${frame.wireLen} bytes`],
-    ["message", `${r.plaintextLen} bytes`],
+    ["message", `${frame.plaintextLen} bytes`],
     ["overhead", `+${overhead}`],
     ["counter", String(frame.counter)],
     ["nonce", frame.nonce],
@@ -2557,6 +2560,9 @@ function renderFacts(r, cfg) {
     sigBadge.className = "badge " + (r.sigIsPq ? "on" : "off");
     sigBadge.textContent = `signatures: ${r.sigSuite}${r.sigIsPq ? "" : " (classical)"}`;
   }
+  $("sw-authenticate-desc").textContent =
+    `${r.sigSuite} signs the responder hello context: KEM, signature suite, identity key and ephemeral KEM key. ` +
+    "The finalized transcript adds the signature and initiator encapsulation ciphertext. Its hash is used in key derivation and AEAD associated data.";
 }
 
 boot();

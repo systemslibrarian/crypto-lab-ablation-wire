@@ -1,9 +1,8 @@
 //! Handshake transcript.
 //!
-//! Every byte that crosses the wire is absorbed here, and the resulting hash is
-//! both signed by the responder and bound into the AEAD as associated data.
-//! That binding is what stops an active attacker from splicing messages from
-//! two sessions together — the transcript would differ and the tag would fail.
+//! The responder signs the hash after the hello context is absorbed. The
+//! finalized handshake hash also covers the signature and KEM ciphertext and
+//! is bound into key derivation and AEAD associated data.
 
 use sha2::{Digest, Sha256};
 

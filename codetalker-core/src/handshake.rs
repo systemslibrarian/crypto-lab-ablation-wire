@@ -9,9 +9,9 @@
 //!   ---------                                   ---------
 //!   (id_sk, id_pk) long-term
 //!   (kem_sk, kem_pk) ephemeral
-//!   sig = Sign(id_sk, H(transcript))
-//!            -- ResponderHello{id_pk, kem_pk, sig} -->
-//!                                        verify sig over H(transcript)
+//!   sig = Sign(id_sk, H(hello context))
+//!            -- ResponderHello{sig_suite, id_pk, kem_pk, sig} -->
+//!                                        verify sig over H(hello context)
 //!                                        (ss, ct) = Encap(kem_pk)
 //!            <-------- InitiatorReply{ct} ----------
 //!   ss = Decap(kem_sk, ct)
@@ -19,8 +19,9 @@
 //!   root = HKDF(ss, info = "handshake" || H(full transcript))
 //! ```
 //!
-//! The transcript hash is signed *and* bound into every AEAD as associated
-//! data, so splicing messages between sessions fails the tag check.
+//! The responder signs the hello-context hash. The finalized transcript adds
+//! the signature and initiator KEM ciphertext, and its hash is bound into key
+//! derivation and AEAD associated data.
 
 use crate::error::{Error, Result};
 use crate::identity::{self, Identity, SigSuite};

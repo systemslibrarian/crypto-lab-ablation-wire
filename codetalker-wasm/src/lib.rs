@@ -56,6 +56,7 @@ pub struct Segment {
 pub struct FrameView {
     pub wire: String,
     pub wire_len: usize,
+    pub plaintext_len: usize,
     pub nonce: String,
     pub message_key: String,
     pub counter: u32,
@@ -185,7 +186,7 @@ fn segments(frame: &session::Frame, layers: session::Layers) -> Vec<Segment> {
     out
 }
 
-fn view(frame: &session::Frame, layers: session::Layers) -> FrameView {
+fn view(frame: &session::Frame, layers: session::Layers, plaintext_len: usize) -> FrameView {
     let body = if layers.transport {
         transport::deobfuscate(&frame.wire).unwrap_or_default()
     } else {
@@ -200,6 +201,7 @@ fn view(frame: &session::Frame, layers: session::Layers) -> FrameView {
     FrameView {
         wire: hex::encode(&frame.wire),
         wire_len: frame.wire.len(),
+        plaintext_len,
         nonce: hex::encode(frame.nonce),
         message_key: hex::encode(frame.message_key),
         counter: frame.counter,
@@ -289,7 +291,10 @@ pub fn transmit(config: JsValue) -> Result<JsValue, JsValue> {
         transcript_hash: hex::encode(sender.hs.transcript_hash),
         root_key: hex::encode(sender.hs.root),
         plaintext_len: cfg.plaintext.len(),
-        frames: vec![view(f1, layers), view(f2, layers)],
+        frames: vec![
+            view(f1, layers, cfg.plaintext.len()),
+            view(f2, layers, cfg.second_message.len()),
+        ],
         roundtrip_ok: roundtrip.as_deref() == Some(cfg.plaintext.as_bytes()),
         roundtrip: roundtrip.map(|p| String::from_utf8_lossy(&p).to_string()),
         verdict: recovery.tag(),

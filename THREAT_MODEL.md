@@ -9,7 +9,7 @@ configurations survive them.
 | Asset | Protected by |
 |---|---|
 | Message plaintext | AEAD under a per-message key |
-| Peer identity | Ed25519 (or ML-DSA) signature over the handshake transcript |
+| Peer identity | Pinned Ed25519 or ML-DSA-65 identity verifying the responder hello hash |
 | Past messages after a compromise | Symmetric ratchet |
 | Session distinctness | Transcript hash bound as AEAD associated data |
 
@@ -89,10 +89,10 @@ by the attacker. The test
 `active_mitm_is_rejected_when_the_peer_is_pinned` exists to keep that
 distinction enforced rather than merely documented.
 
-**The signature covers the transcript, not the key.** Signing `kem_pk` alone
-would leave the signature replayable into a different session. It signs
-`H(transcript)`, so `tampered_kem_key_breaks_the_signed_transcript` fails
-closed.
+**The signature covers the responder hello context.** Its signed hash includes
+the KEM, signature suite, identity key and ephemeral KEM key. The finalized
+transcript hash also covers the signature and initiator KEM ciphertext and is
+used for key derivation and AEAD associated data.
 
 ## Out of scope
 

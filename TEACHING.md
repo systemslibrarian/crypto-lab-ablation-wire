@@ -6,6 +6,8 @@ The demo is at
 <https://systemslibrarian.github.io/crypto-lab-ablation-wire/>. It needs a
 browser and nothing else — no install, no account, no server. Every
 configuration is a link, so everything below can be handed out as a URL.
+The address bar and Copy link include edits to both message fields in readable
+text. Use fictional classroom messages in those fields.
 
 **The assessment question is "why did the result change?", never "what did the
 result say?"** A learner who can read a verdict off a screen has demonstrated

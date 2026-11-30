@@ -87,7 +87,7 @@ pub const PANELS: [Panel; 6] = [
     },
     Panel {
         id: "authenticate",
-        job: "Binds the handshake to a specific peer, by verifying a signature over the transcript against an identity key known in advance.",
+        job: "Binds the handshake to a specific responder by verifying the signature over the hello context against an identity key known in advance.",
         adversary: "A2 — an active attacker who can sit on the path, not merely watch it",
         consequence: "Off, the handshake still succeeds and the signature still verifies — because it is a valid signature, by the attacker. Both endpoints report a good session and one of them is the wrong party.",
         demo: no_auth(against_a_real_adversary()),
