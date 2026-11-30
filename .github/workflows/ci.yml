@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   core:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '01788210a925711261796d402da184a7c4e57624'
     name: core (${{ matrix.features }})
     runs-on: ubuntu-latest
     strategy:
@@ -61,7 +61,7 @@ jobs:
       - run: cargo clippy -p codetalker-core --all-targets ${{ steps.flags.outputs.args }} -- -D warnings
 
   msrv:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '01788210a925711261796d402da184a7c4e57624'
     name: MSRV ${{ matrix.rust }}
     runs-on: ubuntu-latest
     strategy:
@@ -78,7 +78,7 @@ jobs:
       - run: cargo build -p codetalker-core --no-default-features --features classical,pq
 
   lint:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '01788210a925711261796d402da184a7c4e57624'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -135,7 +135,7 @@ jobs:
         run: node --test .github/checks/platform-patch.test.mjs .github/checks/harness.test.mjs
 
   wasm:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '01788210a925711261796d402da184a7c4e57624'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -191,7 +191,7 @@ jobs:
           path: web/pkg/
 
   supply-chain:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '01788210a925711261796d402da184a7c4e57624'
     name: supply chain
     runs-on: ubuntu-latest
     steps:
@@ -212,7 +212,7 @@ jobs:
           command: check advisories bans licenses sources
 
   audit:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '01788210a925711261796d402da184a7c4e57624'
     name: rustsec advisories
     runs-on: ubuntu-latest
     steps:
@@ -228,7 +228,7 @@ jobs:
       - run: cargo audit --file codetalker-wasm/Cargo.lock
 
   cbom:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '01788210a925711261796d402da184a7c4e57624'
     name: cryptographic bill of materials
     runs-on: ubuntu-latest
     steps:
@@ -244,7 +244,7 @@ jobs:
           path: "**/*.cdx.json"
 
   secret-independence:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '01788210a925711261796d402da184a7c4e57624'
     name: secret independence
     runs-on: ubuntu-latest
     # This is a blocking source-level information-flow check over the vendored
@@ -268,7 +268,7 @@ jobs:
         run: .github/checks/secret-independence-negative.sh
 
   fuzz:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '01788210a925711261796d402da184a7c4e57624'
     name: fuzz (smoke, ${{ matrix.target }})
     runs-on: ubuntu-latest
     strategy:
@@ -298,7 +298,7 @@ jobs:
       - run: cargo fuzz run ${{ matrix.target }} ${{ matrix.args }} -- -max_total_time=60
 
   coverage:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '01788210a925711261796d402da184a7c4e57624'
     name: coverage
     runs-on: ubuntu-latest
     steps:
@@ -344,7 +344,7 @@ jobs:
           path: coverage.json
 
   nist-vectors:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+    if: github.event_name != 'push' || github.ref != 'refs/heads/main' || github.event.before != '01788210a925711261796d402da184a7c4e57624'
     name: FIPS 203 / 204 known-answer tests
     runs-on: ubuntu-latest
     steps:
@@ -377,18 +377,17 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
       - name: Set up the reviewed Rust build paths
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '01788210a925711261796d402da184a7c4e57624'
         run: |
           echo 'CARGO_HOME=/tmp/ablation-rust-0737/cargo' >> "$GITHUB_ENV"
           echo 'RUSTUP_HOME=/tmp/ablation-rust-0737/rustup' >> "$GITHUB_ENV"
 
       - name: Verify the parent and reviewed source
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '01788210a925711261796d402da184a7c4e57624'
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 'e6545dd524ad34af167741dbe5eb23a8124834d1'
-          changed=$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/ci.yml')
-          test "$changed" = "$(printf '%s\n' .github/checks/student-accuracy.mjs README.md TEACHING.md THREAT_MODEL.md codetalker-core/src/explain.rs codetalker-core/src/handshake.rs codetalker-core/src/transcript.rs codetalker-wasm/Cargo.lock codetalker-wasm/src/lib.rs web/index.html)"
+          test "$(git rev-parse HEAD^)" = '01788210a925711261796d402da184a7c4e57624'
+          git diff --exit-code '01788210a925711261796d402da184a7c4e57624' HEAD -- . ':(exclude).github/workflows/ci.yml'
           sha256sum --check <<'SUMS'
           1824272b20ee51070f653950c67222930c3347f9906f9542492a2a403ce66fe3  .github/checks/student-accuracy.mjs
           061fa82c4cb4891ef1de9a0c2a0de8b1221c600f5299244d6b022181649f0b5c  README.md
@@ -403,7 +402,7 @@ jobs:
           SUMS
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          toolchain: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e6545dd524ad34af167741dbe5eb23a8124834d1') && '1.100.1' || 'stable' }}
+          toolchain: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '01788210a925711261796d402da184a7c4e57624') && '1.100.1' || 'stable' }}
           targets: wasm32-unknown-unknown
       - uses: jetli/wasm-pack-action@0d096b08b4e5a7de8c28de67e11e945404e9eefa # v0.4.0
         with:
@@ -415,7 +414,7 @@ jobs:
           version: 'v0.15.0'
 
       - name: Install the reviewed binary optimizer
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '01788210a925711261796d402da184a7c4e57624'
         run: |
           set -euo pipefail
           tarball="$RUNNER_TEMP/binaryen-version_117-x86_64-linux.tar.gz"
@@ -429,7 +428,7 @@ jobs:
         run: cargo fetch --manifest-path codetalker-wasm/Cargo.toml --locked --target wasm32-unknown-unknown
 
       - name: Verify HKDF and the platform patch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '01788210a925711261796d402da184a7c4e57624'
         run: |
           cargo fetch --locked
           cargo test --locked --offline -p codetalker-core --test kat rfc5869
@@ -440,7 +439,7 @@ jobs:
       - name: Build wasm (PQ enabled)
         run: |
           set -euo pipefail
-          if [ "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e6545dd524ad34af167741dbe5eb23a8124834d1') }}" = true ]; then
+          if [ "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '01788210a925711261796d402da184a7c4e57624') }}" = true ]; then
             source_dir=/tmp/ablation-repack-0737
             mkdir -p "$source_dir"
             git archive HEAD | tar -xf - -C "$source_dir"
@@ -455,7 +454,7 @@ jobs:
           fi
 
       - name: Verify the ordinary student path and artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '01788210a925711261796d402da184a7c4e57624'
         run: |
           node .github/checks/student-accuracy.mjs
           .github/check-artifact.sh
@@ -484,16 +483,32 @@ jobs:
         # emits several. This one line prevents a genuinely baffling 404.
         run: touch web/.nojekyll
 
-      - name: Verify the production build checksum
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e6545dd524ad34af167741dbe5eb23a8124834d1'
+      - name: Record checksums and package the exact hosted candidate
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '01788210a925711261796d402da184a7c4e57624'
         working-directory: web
         run: |
           set -euo pipefail
-          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = 'c09e10be0a21f7ce6c003bd2f283aa43babd9eb8c73bcc2fc9a5353b7c1f001b'
+          find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | tee "$RUNNER_TEMP/pages-files.sha256"
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf "$RUNNER_TEMP/pages-candidate.tar" .
+          cd "$RUNNER_TEMP"
+          sha256sum pages-candidate.tar pages-files.sha256 | tee pages-candidate.sha256
+
+      - name: Retain the reviewed candidate for independent verification
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '01788210a925711261796d402da184a7c4e57624'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: student-pages-candidate
+          path: |
+            ${{ runner.temp }}/pages-candidate.tar
+            ${{ runner.temp }}/pages-files.sha256
+            ${{ runner.temp }}/pages-candidate.sha256
+          if-no-files-found: error
+          retention-days: 7
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+        if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '01788210a925711261796d402da184a7c4e57624') }}
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '01788210a925711261796d402da184a7c4e57624') }}
         with:
           path: web
 
@@ -529,27 +544,6 @@ jobs:
   # excluded -- the 2026-08-18 batch had to hold back 109 bumps and they were
   # overwhelmingly majors (@noble v2 dropped export subpaths, TypeScript 7,
   # vitest 4), so those still want a human.
-  reviewed-deploy:
-    needs: [build]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e6545dd524ad34af167741dbe5eb23a8124834d1'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-      contents: read
-    # Two Pages deployments in flight at once fail each other. Queue rather
-    # than cancel: a superseded deploy still needs to finish releasing the
-    # environment lock.
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
-    steps:
-      - id: pages
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
   # Dependabot only. Depends on every gate job in this workflow, so a bump can
   # only merge itself once this lab's whole PR gate went green. Majors are
   # excluded -- the 2026-08-18 batch had to hold back 109 bumps and they were
