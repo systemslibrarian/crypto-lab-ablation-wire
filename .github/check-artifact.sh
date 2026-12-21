@@ -19,6 +19,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SITE="$ROOT/web"
 HTML="$SITE/index.html"
+
+# The published bibliography and README must match their shared source.
+node "$SITE/scripts/reading-sync.mjs" check
 # The canonical origin. Social metadata has to be absolute, so this string is
 # duplicated between here and the HTML by necessity; the check below is what
 # keeps the duplication from drifting.

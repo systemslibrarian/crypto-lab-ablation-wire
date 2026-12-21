@@ -818,6 +818,24 @@ details.internals .facts { margin-top: 0.6rem; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+#further-reading, #further-reading * { box-sizing: border-box; }
+#further-reading {
+  width: calc(100% - 2rem);
+  max-width: 1100px;
+  margin: 1.5rem auto;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#further-reading h2 { margin-top: 0; }
+#further-reading ul { padding-left: 1.25rem; list-style: disc; }
+#further-reading li + li { margin-top: 0.9rem; }
+#further-reading a { color: var(--ink); text-decoration: underline; text-underline-offset: 0.12em; }
+
 </style>
 <script>
   // Dark is the only theme. Pin it before first paint, and overwrite any
@@ -1325,6 +1343,23 @@ python3 -m http.server -d web 8080</pre>
 
   </div>
 </main>
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>Construction and implementation specifications for the secure-channel components named below.</p>
+    <ul>
+      <li><strong>ML-KEM component.</strong> National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. <a href="https://doi.org/10.6028/NIST.FIPS.203" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.203</a>. The standardized key-encapsulation construction.</li>
+      <li><strong>ML-DSA component.</strong> National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. <a href="https://doi.org/10.6028/NIST.FIPS.204" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.204</a>. The standardized digital-signature construction.</li>
+      <li><strong>X25519 component.</strong> A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016. <a href="https://doi.org/10.17487/RFC7748" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC7748</a>. The elliptic-curve key-agreement function specification.</li>
+      <li><strong>Ed25519 component.</strong> S. Josefsson, I. Liusvaara. Edwards-Curve Digital Signature Algorithm (EdDSA). RFC 8032, RFC Editor, 2017. <a href="https://doi.org/10.17487/RFC8032" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC8032</a>. The Edwards-curve digital-signature specification.</li>
+      <li><strong>HKDF component.</strong> Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010. <a href="https://doi.org/10.17487/RFC5869" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC5869</a>. The extract-and-expand key-derivation specification.</li>
+      <li><strong>ChaCha20-Poly1305 component.</strong> Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018. <a href="https://doi.org/10.17487/RFC8439" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC8439</a>. The authenticated-encryption construction specification.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
 
 <footer class="foot">
   <span>Every value on this page is computed by <code>codetalker-core</code> compiled to WebAssembly. The page renders; it decides nothing.</span>

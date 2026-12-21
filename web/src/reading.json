@@ -1,0 +1,50 @@
+[
+  {
+    "label": "ML-KEM component",
+    "citation": "National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024.",
+    "doi": "10.6028/NIST.FIPS.203",
+    "catalogId": "CL11489",
+    "checkedUtc": "2026-12-21",
+    "note": "The standardized key-encapsulation construction."
+  },
+  {
+    "label": "ML-DSA component",
+    "citation": "National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024.",
+    "doi": "10.6028/NIST.FIPS.204",
+    "catalogId": "CL11488",
+    "checkedUtc": "2026-12-21",
+    "note": "The standardized digital-signature construction."
+  },
+  {
+    "label": "X25519 component",
+    "citation": "A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016.",
+    "doi": "10.17487/RFC7748",
+    "catalogId": "CL18696",
+    "checkedUtc": "2026-12-21",
+    "note": "The elliptic-curve key-agreement function specification."
+  },
+  {
+    "label": "Ed25519 component",
+    "citation": "S. Josefsson, I. Liusvaara. Edwards-Curve Digital Signature Algorithm (EdDSA). RFC 8032, RFC Editor, 2017.",
+    "doi": "10.17487/RFC8032",
+    "catalogId": "CL18623",
+    "checkedUtc": "2026-12-21",
+    "note": "The Edwards-curve digital-signature specification."
+  },
+  {
+    "label": "HKDF component",
+    "citation": "Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010.",
+    "doi": "10.17487/RFC5869",
+    "catalogId": "CL18604",
+    "checkedUtc": "2026-12-21",
+    "note": "The extract-and-expand key-derivation specification."
+  },
+  {
+    "citation": "Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018.",
+    "doi": "10.17487/RFC8439",
+    "catalogId": "CL18605",
+    "checkedUtc": "2026-12-21",
+    "label": "ChaCha20-Poly1305 component",
+    "note": "The authenticated-encryption construction specification."
+  }
+]

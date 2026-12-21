@@ -494,3 +494,18 @@ never run is the same category of claim as the sentence it replaced.
 - [THREAT_MODEL.md](THREAT_MODEL.md) — adversaries A1–A5, and which configurations survive each
 - [SECURITY.md](SECURITY.md) — why not to deploy this, and what does count as a vulnerability
 - [SOURCES.md](SOURCES.md) — historical citations and specifications implemented
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **ML-KEM component.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). The standardized key-encapsulation construction.
+- **ML-DSA component.** National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. [doi:10.6028/NIST.FIPS.204](https://doi.org/10.6028/NIST.FIPS.204). The standardized digital-signature construction.
+- **X25519 component.** A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016. [doi:10.17487/RFC7748](https://doi.org/10.17487/RFC7748). The elliptic-curve key-agreement function specification.
+- **Ed25519 component.** S. Josefsson, I. Liusvaara. Edwards-Curve Digital Signature Algorithm (EdDSA). RFC 8032, RFC Editor, 2017. [doi:10.17487/RFC8032](https://doi.org/10.17487/RFC8032). The Edwards-curve digital-signature specification.
+- **HKDF component.** Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). The extract-and-expand key-derivation specification.
+- **ChaCha20-Poly1305 component.** Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018. [doi:10.17487/RFC8439](https://doi.org/10.17487/RFC8439). The authenticated-encryption construction specification.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `web/src/reading.json`. Run `node web/scripts/reading-sync.mjs write` from the repository root after editing it; artifact packaging checks `node web/scripts/reading-sync.mjs check`. [The verification record](web/docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
