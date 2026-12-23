@@ -1532,8 +1532,39 @@ python3 -m http.server -d web 8080</pre>
         if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
         target.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
         target.focus({ preventScroll: true });
+        chosen = link;
+        mark();
       });
     });
+
+    // Mark the exhibit being read: the last one whose top has passed just under the sticky
+    // top bar. Some panels stand side by side or in the sticky left rail and never reach that
+    // line, so a clicked link keeps its own mark until the reader scrolls again.
+    var links = Array.prototype.slice.call(document.querySelectorAll('.exhibit-strip-item'));
+    var chosen = null, frame = 0;
+    function mark() {
+      frame = 0;
+      var current = chosen;
+      if (!current) {
+        links.forEach(function (link) {
+          var target = document.getElementById(link.getAttribute('href').slice(1));
+          if (target && target.getClientRects().length && target.getBoundingClientRect().top <= 96) current = link;
+        });
+      }
+      links.forEach(function (link) {
+        if (link === current) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    function queue() { if (!frame) frame = requestAnimationFrame(mark); }
+    function release() { if (chosen) { chosen = null; queue(); } }
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('wheel', release, { passive: true });
+    window.addEventListener('touchmove', release, { passive: true });
+    window.addEventListener('keydown', function (event) {
+      if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End| )$/.test(event.key)) release();
+    });
+    mark();
   })();
 </script>
 
