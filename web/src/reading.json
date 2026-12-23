@@ -1,5 +1,13 @@
 [
   {
+    "label": "Original X-Wing hybrid KEM paper",
+    "citation": "Manuel Barbosa, Deirdre Connolly, João Diogo Duarte, Aaron Kaiser, Peter Schwabe, Karolin Varner, Bas Westerbaan. X-Wing. IACR Communications in Cryptology, 2024.",
+    "doi": "10.62056/a3qj89n4e",
+    "catalogId": "CL202",
+    "checkedUtc": "2026-12-23",
+    "note": "Introduces the X25519 plus ML-KEM-768 hybrid that this lab offers for key encapsulation and proves it secure if either part is secure, which is why the recording adversary A4 must break both."
+  },
+  {
     "label": "ML-KEM component",
     "citation": "National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024.",
     "doi": "10.6028/NIST.FIPS.203",
@@ -46,5 +54,13 @@
     "checkedUtc": "2026-12-21",
     "label": "ChaCha20-Poly1305 component",
     "note": "The authenticated-encryption construction specification."
+  },
+  {
+    "label": "Two-time pad attack on keystream reuse",
+    "citation": "Joshua Mason, Kathryn Watkins, Jason Eisner, Adam Stubblefield. A Natural Language Approach to Automated Cryptanalysis of Two-time Pads. Proceedings of the 13th ACM Conference on Computer and Communications Security (CCS), 2006.",
+    "doi": "10.1145/1180405.1180435",
+    "catalogId": "TP067",
+    "checkedUtc": "2026-12-23",
+    "note": "Recovers messages sealed under one reused keystream with a language model and no known crib; the two-time pad in experiment 4 recovers only as far as its crib reaches."
   }
 ]

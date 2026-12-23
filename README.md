@@ -499,13 +499,30 @@ never run is the same category of claim as the sentence it replaced.
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Original X-Wing hybrid KEM paper.** Manuel Barbosa, Deirdre Connolly, João Diogo Duarte, Aaron Kaiser, Peter Schwabe, Karolin Varner, Bas Westerbaan. X-Wing. IACR Communications in Cryptology, 2024. [doi:10.62056/a3qj89n4e](https://doi.org/10.62056/a3qj89n4e). Introduces the X25519 plus ML-KEM-768 hybrid that this lab offers for key encapsulation and proves it secure if either part is secure, which is why the recording adversary A4 must break both.
 - **ML-KEM component.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). The standardized key-encapsulation construction.
 - **ML-DSA component.** National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. [doi:10.6028/NIST.FIPS.204](https://doi.org/10.6028/NIST.FIPS.204). The standardized digital-signature construction.
 - **X25519 component.** A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016. [doi:10.17487/RFC7748](https://doi.org/10.17487/RFC7748). The elliptic-curve key-agreement function specification.
 - **Ed25519 component.** S. Josefsson, I. Liusvaara. Edwards-Curve Digital Signature Algorithm (EdDSA). RFC 8032, RFC Editor, 2017. [doi:10.17487/RFC8032](https://doi.org/10.17487/RFC8032). The Edwards-curve digital-signature specification.
 - **HKDF component.** Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). The extract-and-expand key-derivation specification.
 - **ChaCha20-Poly1305 component.** Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018. [doi:10.17487/RFC8439](https://doi.org/10.17487/RFC8439). The authenticated-encryption construction specification.
+- **Two-time pad attack on keystream reuse.** Joshua Mason, Kathryn Watkins, Jason Eisner, Adam Stubblefield. A Natural Language Approach to Automated Cryptanalysis of Two-time Pads. Proceedings of the 13th ACM Conference on Computer and Communications Security (CCS), 2006. [doi:10.1145/1180405.1180435](https://doi.org/10.1145/1180405.1180435). Recovers messages sealed under one reused keystream with a language model and no known crib; the two-time pad in experiment 4 recovers only as far as its crib reaches.
 
 <!-- END GENERATED FURTHER READING -->
 
-The page and this list share `web/src/reading.json`. Run `node web/scripts/reading-sync.mjs write` from the repository root after editing it; artifact packaging checks `node web/scripts/reading-sync.mjs check`. [The verification record](web/docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+The page and these lists share `web/src/reading.json` and `web/src/related.json`. Run `npm run reading:write` in `web/` (or `node web/scripts/reading-sync.mjs write` from the repository root) after editing either; artifact packaging checks `node web/scripts/reading-sync.mjs check`. [The verification record](web/docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Nonce Collision](https://systemslibrarian.github.io/crypto-lab-nonce-collision/)
+- [DH MITM](https://systemslibrarian.github.io/crypto-lab-diffie-hellman-mitm/)
+- [OTP Vault](https://systemslibrarian.github.io/crypto-lab-otp-vault/)
+- [Hybrid Wire](https://systemslibrarian.github.io/crypto-lab-hybrid-wire/)
+- [Harvest Vault](https://systemslibrarian.github.io/crypto-lab-harvest-vault/)
+- [AKE Ladder](https://systemslibrarian.github.io/crypto-lab-ake-ladder/)
+
+<!-- END GENERATED RELATED DEMOS -->

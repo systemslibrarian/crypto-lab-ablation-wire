@@ -1348,18 +1348,36 @@ python3 -m http.server -d web 8080</pre>
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction and implementation specifications for the secure-channel components named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Original X-Wing hybrid KEM paper.</strong> Manuel Barbosa, Deirdre Connolly, João Diogo Duarte, Aaron Kaiser, Peter Schwabe, Karolin Varner, Bas Westerbaan. X-Wing. IACR Communications in Cryptology, 2024. <a href="https://doi.org/10.62056/a3qj89n4e" target="_blank" rel="noopener noreferrer">doi:10.62056/a3qj89n4e</a>. Introduces the X25519 plus ML-KEM-768 hybrid that this lab offers for key encapsulation and proves it secure if either part is secure, which is why the recording adversary A4 must break both.</li>
       <li><strong>ML-KEM component.</strong> National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. <a href="https://doi.org/10.6028/NIST.FIPS.203" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.203</a>. The standardized key-encapsulation construction.</li>
       <li><strong>ML-DSA component.</strong> National Institute of Standards and Technology (US). Module-lattice-based digital signature standard. 2024. <a href="https://doi.org/10.6028/NIST.FIPS.204" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.204</a>. The standardized digital-signature construction.</li>
       <li><strong>X25519 component.</strong> A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016. <a href="https://doi.org/10.17487/RFC7748" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC7748</a>. The elliptic-curve key-agreement function specification.</li>
       <li><strong>Ed25519 component.</strong> S. Josefsson, I. Liusvaara. Edwards-Curve Digital Signature Algorithm (EdDSA). RFC 8032, RFC Editor, 2017. <a href="https://doi.org/10.17487/RFC8032" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC8032</a>. The Edwards-curve digital-signature specification.</li>
       <li><strong>HKDF component.</strong> Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010. <a href="https://doi.org/10.17487/RFC5869" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC5869</a>. The extract-and-expand key-derivation specification.</li>
       <li><strong>ChaCha20-Poly1305 component.</strong> Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018. <a href="https://doi.org/10.17487/RFC8439" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC8439</a>. The authenticated-encryption construction specification.</li>
+      <li><strong>Two-time pad attack on keystream reuse.</strong> Joshua Mason, Kathryn Watkins, Jason Eisner, Adam Stubblefield. A Natural Language Approach to Automated Cryptanalysis of Two-time Pads. Proceedings of the 13th ACM Conference on Computer and Communications Security (CCS), 2006. <a href="https://doi.org/10.1145/1180405.1180435" target="_blank" rel="noopener noreferrer">doi:10.1145/1180405.1180435</a>. Recovers messages sealed under one reused keystream with a language model and no known crib; the two-time pad in experiment 4 recovers only as far as its crib reaches.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-nonce-collision/">Nonce Collision</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-diffie-hellman-mitm/">DH MITM</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-otp-vault/">OTP Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-hybrid-wire/">Hybrid Wire</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-harvest-vault/">Harvest Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ake-ladder/">AKE Ladder</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <footer class="foot">
   <span>Every value on this page is computed by <code>codetalker-core</code> compiled to WebAssembly. The page renders; it decides nothing.</span>

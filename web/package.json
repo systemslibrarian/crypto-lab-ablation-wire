@@ -1,0 +1,14 @@
+{
+  "name": "crypto-lab-ablation-wire-web",
+  "private": true,
+  "description": "The static page of Ablation Wire. The cryptography is the Rust crate codetalker-core, built into web/pkg with wasm-pack.",
+  "scripts": {
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check",
+    "build": "npm run reading:check && cd .. && wasm-pack build codetalker-wasm --target web --release --out-dir ../web/pkg"
+  },
+  "readingTargets": [
+    { "file": "../README.md", "format": "markdown" },
+    { "file": "index.html", "format": "html" }
+  ]
+}

@@ -1,0 +1,8 @@
+[
+  { "id": "nonce-collision", "title": "Nonce Collision" },
+  { "id": "diffie-hellman-mitm", "title": "DH MITM" },
+  { "id": "otp-vault", "title": "OTP Vault" },
+  { "id": "hybrid-wire", "title": "Hybrid Wire" },
+  { "id": "harvest-vault", "title": "Harvest Vault" },
+  { "id": "ake-ladder", "title": "AKE Ladder" }
+]

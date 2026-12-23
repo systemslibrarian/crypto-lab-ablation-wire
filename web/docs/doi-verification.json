@@ -105,6 +105,42 @@
       "catalogId": "CL18605",
       "catalogRowAtCheck": 43638,
       "citation": "Y. Nir, A. Langley. ChaCha20 and Poly1305 for IETF Protocols. RFC 8439, 2018."
+    },
+    {
+      "catalogId": "CL202",
+      "doi": "10.62056/a3qj89n4e",
+      "title": "X-Wing",
+      "authors": [
+        "Manuel Barbosa",
+        "Deirdre Connolly",
+        "João Diogo Duarte",
+        "Aaron Kaiser",
+        "Peter Schwabe",
+        "Karolin Varner",
+        "Bas Westerbaan"
+      ],
+      "year": "2024",
+      "venue": "IACR Communications in Cryptology",
+      "metadataSource": "https://api.openalex.org/works/doi:10.62056/a3qj89n4e",
+      "citation": "Manuel Barbosa, Deirdre Connolly, João Diogo Duarte, Aaron Kaiser, Peter Schwabe, Karolin Varner, Bas Westerbaan. X-Wing. IACR Communications in Cryptology, 2024.",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "catalogId": "TP067",
+      "doi": "10.1145/1180405.1180435",
+      "title": "A Natural Language Approach to Automated Cryptanalysis of Two-time Pads",
+      "authors": [
+        "Joshua Mason",
+        "Kathryn Watkins",
+        "Jason Eisner",
+        "Adam Stubblefield"
+      ],
+      "year": "2006",
+      "venue": "Proceedings of the 13th ACM Conference on Computer and Communications Security (CCS)",
+      "pages": "235-244",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/1180405.1180435",
+      "citation": "Joshua Mason, Kathryn Watkins, Jason Eisner, Adam Stubblefield. A Natural Language Approach to Automated Cryptanalysis of Two-time Pads. Proceedings of the 13th ACM Conference on Computer and Communications Security (CCS), 2006.",
+      "checkedUtc": "2026-12-23"
     }
   ],
   "artifactProfile": "static-wasm",
