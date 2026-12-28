@@ -91,7 +91,7 @@ The rules of the game are in `panel/src/challenge/who-reads-the-message.ts`. Pyt
 
 - 12 unit tests run the rules against the real module, over fourteen channels worked out by hand and all 512 channels that can be built.
 - 16 tests of the Python kit need only Python 3.10 or newer.
-- `.github/checks/challenge.mjs` runs real Python in Chrome: the starter, a careless program, the solution, eight programs that break a rule, shared links, and a page that cannot load Python.
+- `.github/checks/challenge.mjs` runs real Python in Chrome: the starter, a careless program, the solution, eight programs that break a rule, shared links, and a page that cannot load Python. It also checks that every link to the Challenge opens the full console, not the guided lab.
 
 `npm run test:challenge-mutations` in `panel/` is run by hand. It makes 5 deliberate mistakes in the rules and requires a named test to fail for each. The record is `panel/mutation-evidence-challenge.json`.
 

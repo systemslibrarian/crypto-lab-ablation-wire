@@ -1096,6 +1096,9 @@ details.internals .facts { margin-top: 0.6rem; }
   </aside>
 </header>
 
+<!-- In the page from the start, not added by the panel, which loads after it. -->
+<aside class="challenge-callout" aria-label="Student challenge"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></aside>
+
 <div id="fatal" class="fatal hidden">
   <h2>The WebAssembly module has not been built</h2>
   <p id="fatal-detail">
@@ -1634,6 +1637,8 @@ async function boot() {
     await wasm.default();
   } catch (err) {
     $("fatal").classList.remove("hidden");
+    // Without the module there is no Challenge to lead to.
+    document.querySelector(".challenge-callout")?.remove();
     $("fatal-detail").textContent =
       "This page drives the real codetalker-core crate compiled to WebAssembly. " +
       "Nothing on it is simulated in JavaScript, so with the module absent there is " +
@@ -2352,7 +2357,15 @@ function opensChallenge(hash) {
 
 function readHash() {
   const raw = location.hash.replace(/^#/, "");
-  if (!raw || opensChallenge(location.hash)) return false;
+  if (!raw) return false;
+  if (opensChallenge(location.hash)) {
+    // The Challenge belongs to the full console, so opening it leaves the guided
+    // lab. The address is the Challenge's, so setMode must not write its own.
+    restoring = true;
+    setMode("explore");
+    restoring = false;
+    return false;
+  }
   const p = new URLSearchParams(raw);
 
   restoring = true;

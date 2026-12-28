@@ -81,11 +81,42 @@ await r.run(() => withPage(async ({ ev, send, goto, logs, base }) => {
     await writeFile(join(pictures, name + ".png"), Buffer.from(data, "base64"));
   };
 
+  /* Which of the two console modes shows, by the switch and by the page itself. */
+  const mode = () => ev(`(() => {
+    const on = (id) => document.getElementById(id).getAttribute('aria-pressed') === 'true';
+    const card = !document.getElementById('lab-card').hidden;
+    if (on('mode-guided') && !on('mode-explore') && card) return 'guided';
+    if (on('mode-explore') && !on('mode-guided') && !card) return 'explore';
+    return 'mixed';
+  })()`);
+  /* Do something that changes the address, and return once every listener has seen the change. */
+  const follow = (action) => ev(`new Promise((done) => {
+    addEventListener('hashchange', () => setTimeout(done), { once: true });
+    ${action};
+  })`);
+  const atChallenge = `location.hash === '#challenge' && (() => {
+    const top = document.querySelector('#challenge h2').getBoundingClientRect().top;
+    return top > 0 && top < innerHeight;
+  })()`;
+
   // ------------------------------------------------------- before any run
+  // Noted when the HTML is parsed: the panel, which comes later, must not be what adds it.
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `document.addEventListener('DOMContentLoaded', () => {
+    const callout = document.querySelector('.cl-hero')?.nextElementSibling;
+    window.calloutAtStart = callout?.classList.contains('challenge-callout') &&
+      callout.getClientRects().length > 0 && callout.textContent.trim();
+  });` });
   await goto(base);
+  check("layout: the callout is there before the panel loads",
+    (await ev(`window.calloutAtStart`)) === "🎯 Challenge — write your own attack in Python and measure it →" &&
+    await ev(`(async () => new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), 'text/html')
+      .querySelectorAll('.cl-hero + .challenge-callout a[href="#challenge"]').length === 1)()`),
+    String(await ev(`window.calloutAtStart`)));
   await until(`!!document.querySelector('#challenge h2')`, 20, "the panel");
   check("layout: the callout stands under the hero and leads to the panel",
     await ev(`document.querySelector('.cl-hero').nextElementSibling.querySelector('a').getAttribute('href') === '#challenge'`));
+  check("layout: there is one callout after the panel has loaded",
+    await ev(`document.querySelectorAll('.challenge-callout').length === 1`));
   check("layout: the panel has the shared parts, in order",
     (await ev(`[...document.querySelectorAll('[data-challenge-part]')].map((e) => e.dataset.challengePart).join()`))
       === "title,goal,intro,reference,editor,execution,results,solution,share,kit");
@@ -100,7 +131,7 @@ await r.run(() => withPage(async ({ ev, send, goto, logs, base }) => {
     return bytes[0] === 0x50 && bytes[1] === 0x4b;
   })()`));
   check("the console still opens on experiment one and writes its own address",
-    /^#m=g&s=1&/.test(await ev(`location.hash`)), await ev(`location.hash`));
+    /^#m=g&s=1&/.test(await ev(`location.hash`)) && (await mode()) === "guided", await ev(`location.hash`));
 
   // ---------------------------------------------------- the address bar
   for (const name of ["challenge", "student-adversary", "attack-challenge"]) {
@@ -112,7 +143,31 @@ await r.run(() => withPage(async ({ ev, send, goto, logs, base }) => {
         const top = document.querySelector('#challenge h2').getBoundingClientRect().top;
         return top > 0 && top < innerHeight;
       })()`), await ev(`location.hash`));
+    check(`link: #${name} opens the full console, not the guided lab`, (await mode()) === "explore", await mode());
+
+    // The same link inside an open page, from each mode. The switch works by hand before it.
+    for (const from of ["guided", "explore"]) {
+      await ev(`document.getElementById('mode-${from}').click()`);
+      const before = await mode();
+      const wrote = await ev(`location.hash`);
+      await follow(`scrollTo({ top: 0, behavior: 'instant' }); location.hash = '${name}'`);
+      await until(atChallenge, 10, `#${name} to open the panel`);
+      check(`link: #${name} followed from the ${from} mode opens the full console`,
+        before === from && wrote.startsWith(`#m=${from[0]}`) && (await mode()) === "explore", `${before}, then ${await mode()}`);
+    }
   }
+  for (const from of ["guided", "explore"]) {
+    await blank();
+    await goto(base);
+    await until(`!!document.querySelector('#challenge h2')`, 20, "the panel");
+    await ev(`document.getElementById('mode-${from}').click()`);
+    await follow(`document.querySelector('.challenge-callout a').click()`);
+    await until(atChallenge, 10, "the callout to open the panel");
+    check(`the callout, from the ${from} mode, opens the Challenge in the full console`, (await mode()) === "explore", await mode());
+  }
+  await ev(`document.getElementById('mode-guided').click()`);
+  check("the guided lab can be chosen again after the Challenge", (await mode()) === "guided" &&
+    /^#m=g&s=1&/.test(await ev(`location.hash`)), await ev(`location.hash`));
 
   // --------------------------------------------------------------- runs
   const starter = await run(STARTER);
@@ -202,9 +257,18 @@ await r.run(() => withPage(async ({ ev, send, goto, logs, base }) => {
   await goto(link);
   await until(`!!document.querySelector('#challenge h2')`, 20, "the panel");
   await until(`document.getElementById('student-code').value === ${JSON.stringify(CONTROL)}`, 10, "the shared program");
+  check("a shared link opens the full console too", (await mode()) === "explore", await mode());
   check("a shared link brings the program and does not run it",
     (await text("student-completed")) === "0" &&
     await ev(`performance.getEntriesByType('resource').every((e) => !e.name.includes('/pyodide/'))`));
+
+  // --------------------------------------------------- without the module
+  await send("Network.setBlockedURLs", { urls: ["*/pkg/*"] });
+  await blank();
+  await send("Page.navigate", { url: base });
+  await until(`!!document.getElementById('fatal') && !document.getElementById('fatal').classList.contains('hidden')`, 20, "the notice");
+  check("without the module, no callout leads to a missing Challenge",
+    await ev(`document.querySelectorAll('.challenge-callout').length === 0`));
 
   // --------------------------------------------------- without Python
   await send("Network.setBlockedURLs", { urls: ["*/pyodide/*"] });
