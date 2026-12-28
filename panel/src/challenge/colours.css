@@ -1,0 +1,40 @@
+/* The Challenge. The shared panel brings its own stylesheet and reads the --student-* names;
+   they point at this console's own colours, so both themes follow. */
+.cl-hero + .challenge-callout { margin: 1.25rem 0 0; border: 1px solid var(--accent); background: var(--panel); }
+.cl-hero + .challenge-callout a { color: var(--accent-ink); font-weight: 700; }
+#challenge {
+  --student-accent: var(--btn-fill);
+  --student-accent-hover: var(--accent-ink);
+  --student-accent-ink: var(--btn-ink);
+  --student-bg: var(--ground);
+  --student-bg-raised: var(--panel-2);
+  --student-surface: var(--panel);
+  --student-surface-2: var(--panel-2);
+  --student-surface-3: var(--accent-wash);
+  --student-border: var(--border-strong);
+  --student-border-strong: var(--border-strong);
+  --student-text: var(--ink);
+  --student-text-dim: var(--ink);
+  --student-text-muted: var(--ink-2);
+  --student-neutral: var(--ink-2);
+  --student-neutral-bg: var(--panel-2);
+  --student-ok: var(--ok-ink);
+  --student-ok-bg: var(--ok-wash);
+  --student-ok-ink: var(--ink);
+  --student-warning: var(--warn-ink);
+  --student-warning-bg: var(--warn-wash);
+  --student-alarm: var(--bad-ink);
+  --student-alarm-bg: var(--bad-wash);
+  --student-alarm-ink: var(--ink);
+  --student-mono: var(--mono);
+  --student-display: var(--sans);
+  grid-column: 1 / -1;
+  min-width: 0;
+  scroll-margin-top: calc(var(--cl-bar-h) + 1rem);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+#challenge details { padding: .8rem 1rem; }
+#challenge #student-trace { max-height: 20rem; overflow-y: auto; }

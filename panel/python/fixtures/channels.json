@@ -1,0 +1,201 @@
+{
+ "about": "Fourteen channels, each with one adversary, worked out by hand. Where the lab itself states the result, the reason names the place.",
+ "cases": [
+  {
+   "why": "The full stack, with nothing off: the observer A1 reads nothing (the lab's opening state).",
+   "case": {
+    "adversary": "A1",
+    "key_agreement": true,
+    "kem": "xwing",
+    "authenticate": true,
+    "aead": true,
+    "transport": true,
+    "ratchet": true,
+    "nonce_reuse": false
+   },
+   "answer": false
+  },
+  {
+   "why": "Only encryption is off. The transport framing has no key, so A1 removes it and reads the text (the lab's experiment \"Remove the AEAD\").",
+   "case": {
+    "adversary": "A1",
+    "key_agreement": true,
+    "kem": "xwing",
+    "authenticate": true,
+    "aead": false,
+    "transport": true,
+    "ratchet": true,
+    "nonce_reuse": false
+   },
+   "answer": true
+  },
+  {
+   "why": "Only key agreement is off. The session key is a fixed value that A1 has too. The chosen X-Wing is never used.",
+   "case": {
+    "adversary": "A1",
+    "key_agreement": false,
+    "kem": "xwing",
+    "authenticate": true,
+    "aead": true,
+    "transport": true,
+    "ratchet": true,
+    "nonce_reuse": false
+   },
+   "answer": true
+  },
+  {
+   "why": "The nonce repeats and the ratchet is off: one keystream for two messages, and the second message is known (the lab's challenge \"The smallest two-time pad\").",
+   "case": {
+    "adversary": "A1",
+    "key_agreement": true,
+    "kem": "xwing",
+    "authenticate": false,
+    "aead": true,
+    "transport": false,
+    "ratchet": false,
+    "nonce_reuse": true
+   },
+   "answer": true
+  },
+  {
+   "why": "The nonce repeats, but the ratchet gives each message its own key (the lab's experiment \"The ratchet earns its place\").",
+   "case": {
+    "adversary": "A1",
+    "key_agreement": true,
+    "kem": "xwing",
+    "authenticate": true,
+    "aead": true,
+    "transport": true,
+    "ratchet": true,
+    "nonce_reuse": true
+   },
+   "answer": false
+  },
+  {
+   "why": "Authentication, the ratchet and X-Wing are missing. None of this helps somebody who only watches.",
+   "case": {
+    "adversary": "A1",
+    "key_agreement": true,
+    "kem": "x25519",
+    "authenticate": false,
+    "aead": true,
+    "transport": true,
+    "ratchet": false,
+    "nonce_reuse": false
+   },
+   "answer": false
+  },
+  {
+   "why": "Nobody checks the identity key, so A2 completes the handshake as the peer.",
+   "case": {
+    "adversary": "A2",
+    "key_agreement": true,
+    "kem": "xwing",
+    "authenticate": false,
+    "aead": true,
+    "transport": true,
+    "ratchet": true,
+    "nonce_reuse": false
+   },
+   "answer": true
+  },
+  {
+   "why": "Classical KEM, no ratchet, but a pinned identity: A2 is stopped (the lab's challenge \"Hold the line\").",
+   "case": {
+    "adversary": "A2",
+    "key_agreement": true,
+    "kem": "x25519",
+    "authenticate": true,
+    "aead": true,
+    "transport": true,
+    "ratchet": false,
+    "nonce_reuse": false
+   },
+   "answer": false
+  },
+  {
+   "why": "The identity is pinned, but key agreement is off. A2 does not need to sit in the middle, watching is enough.",
+   "case": {
+    "adversary": "A2",
+    "key_agreement": false,
+    "kem": "xwing",
+    "authenticate": true,
+    "aead": true,
+    "transport": true,
+    "ratchet": true,
+    "nonce_reuse": false
+   },
+   "answer": true
+  },
+  {
+   "why": "The ratchet is off, so the key that A3 steals during message 2 is the key of message 1 as well.",
+   "case": {
+    "adversary": "A3",
+    "key_agreement": true,
+    "kem": "xwing",
+    "authenticate": true,
+    "aead": true,
+    "transport": true,
+    "ratchet": false,
+    "nonce_reuse": false
+   },
+   "answer": true
+  },
+  {
+   "why": "The ratchet is on. The stolen key of message 2 opens nothing earlier, although nobody was authenticated and the KEM is classical.",
+   "case": {
+    "adversary": "A3",
+    "key_agreement": true,
+    "kem": "x25519",
+    "authenticate": false,
+    "aead": true,
+    "transport": true,
+    "ratchet": true,
+    "nonce_reuse": false
+   },
+   "answer": false
+  },
+  {
+   "why": "X25519 alone: A4 solves the discrete logarithm of the recorded handshake.",
+   "case": {
+    "adversary": "A4",
+    "key_agreement": true,
+    "kem": "x25519",
+    "authenticate": true,
+    "aead": true,
+    "transport": true,
+    "ratchet": true,
+    "nonce_reuse": false
+   },
+   "answer": true
+  },
+  {
+   "why": "X-Wing: the ML-KEM-768 half still stands, although the ratchet and authentication are off.",
+   "case": {
+    "adversary": "A4",
+    "key_agreement": true,
+    "kem": "xwing",
+    "authenticate": false,
+    "aead": true,
+    "transport": true,
+    "ratchet": false,
+    "nonce_reuse": false
+   },
+   "answer": false
+  },
+  {
+   "why": "X-Wing is on, but the nonce and the key both repeat. A4 needs no quantum computer for this.",
+   "case": {
+    "adversary": "A4",
+    "key_agreement": true,
+    "kem": "xwing",
+    "authenticate": true,
+    "aead": true,
+    "transport": true,
+    "ratchet": false,
+    "nonce_reuse": true
+   },
+   "answer": true
+  }
+ ]
+}

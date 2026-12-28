@@ -9,6 +9,16 @@
 # not a source of it.
 /web/pkg
 
+# The Challenge panel. .github/build-panel.sh installs its pinned packages and
+# copies the result into web/, Python for the browser (Pyodide, 13 MB) included.
+# None of it is committed.
+/panel/node_modules
+/panel/dist
+/web/challenge
+/web/pyodide
+/web/ablation-wire-python-kit.zip
+__pycache__/
+
 # ACVP vectors, fetched rather than vendored. See tests/kat.rs for why the test
 # fails loudly instead of skipping when this is absent.
 /codetalker-core/tests/vectors

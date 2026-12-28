@@ -62,6 +62,39 @@ Any configuration is a link: the address bar carries the switches, the backend,
 the AEAD suite, both messages and — in guided mode — the experiment and whether
 its result is showing, so `#m=g&s=3&st=r` opens experiment 3 at its debrief.
 
+## Challenge: Who reads the message?
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-ablation-wire/#challenge) lets students write and run Python in the page. It has one exercise, at intermediate level.
+
+| The program receives | It must return |
+| --- | --- |
+| eight cases: the layers of a channel that are on or off, and one adversary, `A1` to `A4` | a list of eight answers, `True` if that adversary reads the first message |
+
+A game is won only when all answers agree with the lab. The lab computes no outcome before it has the answers. It then sends both messages through every channel with `codetalker-core`, compiled to WebAssembly, and lets the adversary try. Only for `A4`, who needs a quantum computer, the threat table of the crate decides.
+
+| Program | Predicted wins | Why |
+| --- | --- | --- |
+| The worked solution | every game | It asks first whether the bytes on the wire are enough, and then which gap each adversary needs. |
+| The starter | none | It says that nobody reads anything, and in every game three to five adversaries do. |
+| A program that trusts the transport layer | none | In every game an adversary reads a message although the framing is on. |
+| The best guess without the facts | 1 in 182 | There are 182 possible lists of answers, and all are equally likely. |
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. An exception, a wrong return type or a timeout stops the run as an error and is never counted as a win. The result is about this model. It is not a security proof for the channel.
+
+The rules of the game are in `panel/src/challenge/who-reads-the-message.ts`. Python runs in the browser with Pyodide, which is served from this site and is loaded only after the first run.
+
+**Python kit.** The panel links to `ablation-wire-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else. Its source is in [`panel/python/`](panel/python/), with its own [README](panel/python/README.md).
+
+**How it is built.** The page is still one HTML file without a JavaScript build. Only the panel has one: `.github/build-panel.sh` runs `npm ci` in `panel/`, builds the panel and copies the result into `web/`, next to the WebAssembly module. The lock file pins the shared panel to one commit and Pyodide to one version. None of the copied files is committed, and `check-artifact.sh` fails if one is missing. The npm packages in `panel/` are tools for the build. The page itself gets only the panel, the kit and Pyodide.
+
+**How it is checked.** On every push:
+
+- 12 unit tests run the rules against the real module, over fourteen channels worked out by hand and all 512 channels that can be built.
+- 16 tests of the Python kit need only Python 3.10 or newer.
+- `.github/checks/challenge.mjs` runs real Python in Chrome: the starter, a careless program, the solution, eight programs that break a rule, shared links, and a page that cannot load Python.
+
+`npm run test:challenge-mutations` in `panel/` is run by hand. It makes 5 deliberate mistakes in the rules and requires a named test to fail for each. The record is `panel/mutation-evidence-challenge.json`.
+
 ## Teaching with it
 
 [TEACHING.md](TEACHING.md) is the instructor package: three delivery formats (10,
@@ -168,6 +201,7 @@ fuzz/                cargo-fuzz targets: transport::deobfuscate, identity::verif
 codetalker-wasm/     wasm-bindgen surface
 web/index.html       the ablation console
 web/pkg/             wasm-pack output, generated, not committed
+panel/               the Python Challenge: its source, rules and take-home kit
 .github/check-artifact.sh   the Pages artifact resolves without reaching outside itself
 ```
 
@@ -206,8 +240,10 @@ cargo deny check                             # supply chain
 cargo +nightly fuzz run deobfuscate          # the framing parser
 cargo +nightly fuzz run identity_verify --features pq   # the signature verifier
 wasm-pack build codetalker-wasm --target web --release --out-dir ../web/pkg
+.github/build-panel.sh                       # the Python Challenge, into web/
 .github/check-artifact.sh                    # the Pages artifact resolves
 node .github/checks/console.mjs              # drive the page in headless Chrome
+node .github/checks/challenge.mjs            # run Python in the Challenge
 node .github/checks/a11y.mjs                 # contrast, keyboard, zoom, screen reader
 node .github/checks/links.mjs                # every internal link in the docs resolves
 cargo llvm-cov -p codetalker-core --no-default-features --features classical,pq \
@@ -395,6 +431,7 @@ Measured on rustc 1.97.1, aarch64-apple-darwin.
 | Teaching guide | [TEACHING.md](TEACHING.md)'s preset table asserted against `lab::SCENARIOS`; every experiment and challenge asserted present |
 | Accessibility | **17 checks, in CI on every push** — WCAG AA contrast over every text-bearing element in both themes, the guided flow operable without a pointer, no horizontal scroll at 640/390/320 CSS px, a structured equivalent to the hexdump, every control named, and no two fields rendering as one word |
 | Console, in a browser | **88 checks, in CI on every push** — the full five-experiment run, prediction scoring, link restore, every preset, reset, every caption's "show me", the glossary, both handshake pictures, the hexdump keys, the four-beat indicator, the what-moved report, both transfer challenges scored condition by condition, and every one of 134 configurations round-tripped through its own link |
+| Python Challenge | 12 unit tests against the real module, 16 tests of the kit, and a browser check with real Python, in CI on every push |
 | Deployed demo | **384 configurations driven on the published artifact** — every backend × both suites × all 64 layer combinations, none throwing, no console errors |
 | `check-artifact.sh` | every relative reference resolves inside `web/` |
 | Documentation links | every relative path, self-referential Pages URL and own-repo blob URL in all 9 documents resolves, checked in CI |

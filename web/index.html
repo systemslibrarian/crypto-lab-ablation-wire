@@ -944,6 +944,8 @@ details.internals .facts { margin-top: 0.6rem; }
     document.documentElement.setAttribute('data-theme', 'dark');
   })();
 </script>
+<!-- The Challenge panel. .github/build-panel.sh makes it from panel/; it is not committed. -->
+<link rel="stylesheet" href="./challenge/panel.css">
 </head>
 <body>
 <style>
@@ -1124,6 +1126,7 @@ python3 -m http.server -d web 8080</pre>
       <li><a class="exhibit-strip-item" href="#wire-card"><span class="exhibit-strip-num" aria-hidden="true">06</span> On the wire</a></li>
       <li><a class="exhibit-strip-item" href="#recipient-card"><span class="exhibit-strip-num" aria-hidden="true">07</span> The intended recipient</a></li>
       <li><a class="exhibit-strip-item" href="#handshake-card"><span class="exhibit-strip-num" aria-hidden="true">08</span> Handshake</a></li>
+      <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">09</span> Challenge</a></li>
     </ol>
   </nav>
 
@@ -1465,6 +1468,9 @@ python3 -m http.server -d web 8080</pre>
     </section>
 
   </div>
+
+  <!-- The Challenge: students write Python. panel/ holds its source, and boot() fills this in. -->
+  <section id="challenge"></section>
 </main>
 
 <!-- BEGIN GENERATED FURTHER READING -->
@@ -1503,7 +1509,7 @@ python3 -m http.server -d web 8080</pre>
 <!-- END GENERATED RELATED DEMOS -->
 
 <footer class="scripture-footer foot">
-  <p class="footer-links">Every value on this page is computed by <code>codetalker-core</code> compiled to WebAssembly. The page renders; it decides nothing.</p>
+  <p class="footer-links">Every value in the console is computed by <code>codetalker-core</code> compiled to WebAssembly. The page renders; it decides nothing. The Challenge sends its messages through the same module.</p>
   <!-- Absolute, and pointing at the repository rather than at this origin. The
        deploy artifact is `web/`, so the repo-root documents are not part of the
        published site at any path; `../README.md` resolved above the site root
@@ -1643,7 +1649,19 @@ async function boot() {
 
   // A link is a configuration. Restoring it must beat the default first-run
   // experience, or an instructor's link lands the class on experiment one.
+  const address = location.hash;
   if (!readHash()) enterStep(0);
+
+  // The first experiment writes its own address. A link to the Challenge, or a
+  // program shared from it, is put back before the panel looks for it.
+  if (opensChallenge(address)) history.replaceState(null, "", address);
+  try {
+    const { mountAblationWireChallenge } = await import("./challenge/panel.js");
+    mountAblationWireChallenge($("challenge"));
+  } catch (err) {
+    // The console above works without the panel, so it stays up.
+    $("challenge").textContent = "The Challenge could not be loaded: " + err + ". Reload the page to try again.";
+  }
 }
 
 /* The UI reads the module's capabilities rather than assuming them, so a
@@ -2323,9 +2341,16 @@ function writeHash() {
   if (next !== location.hash) history.replaceState(null, "", next);
 }
 
+/* Two kinds of address share the fragment. These belong to the Challenge panel:
+   its own name, its two older names, and a shared program. Everything else is a
+   configuration of the console. */
+function opensChallenge(hash) {
+  return /^#(challenge|student-adversary|attack-challenge)$|^#share=/.test(hash);
+}
+
 function readHash() {
   const raw = location.hash.replace(/^#/, "");
-  if (!raw) return false;
+  if (!raw || opensChallenge(location.hash)) return false;
   const p = new URLSearchParams(raw);
 
   restoring = true;

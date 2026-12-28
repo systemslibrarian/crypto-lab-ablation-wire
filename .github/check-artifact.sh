@@ -120,6 +120,21 @@ else
   fail=1
 fi
 
+# The Challenge panel fetches Python by name when a student first presses Run,
+# so index.html never mentions these files and the reference check above cannot
+# see them. .github/build-panel.sh puts them here.
+echo "--- the Challenge and its Python ---"
+for file in challenge/panel.js challenge/panel.css ablation-wire-python-kit.zip \
+  pyodide/pyodide.mjs pyodide/pyodide.asm.mjs pyodide/pyodide.asm.wasm \
+  pyodide/python_stdlib.zip pyodide/pyodide-lock.json; do
+  if [ -s "$SITE/$file" ]; then
+    note "ok                $file"
+  else
+    note "MISSING           $file -- run .github/build-panel.sh first"
+    fail=1
+  fi
+done
+
 # GitHub Pages serves /404.html for any unmatched path. Without one it serves
 # its own generic page, which is unbranded and links nowhere useful.
 echo "--- 404 ---"
