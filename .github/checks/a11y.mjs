@@ -143,7 +143,7 @@ await r.run(() => withPage(async ({ ev, send, goto, base }) => {
     await goto(base + url);
     await ev(`document.querySelectorAll('.why-toggle').forEach((t) => t.click())`);
     await ev(`document.querySelector('details.internals').open = true`);
-    for (const found of await ev(RUN_TOGETHER("main *, .masthead *, .foot *"))) {
+    for (const found of await ev(RUN_TOGETHER("main *, #challenge *, .masthead *, .foot *"))) {
       joined.push(url || "/" , found);
     }
   }

@@ -1,38 +1,38 @@
 {
-  "recordedAt": "2026-12-28T11:16:10.991Z",
+  "recordedAt": "2026-12-28T11:45:25.034Z",
   "testFile": "src/challenge",
   "sourceSha256": "8443c419d2028df6880e4da89f0e7bf431cb996adb724c20c9df1f6cafde7a77",
-  "baselineArtifactSha256": "182d53a23e95b18fb08cb0e747319c4e779a340ca7250a687403445547874768",
-  "restoredArtifactSha256": "182d53a23e95b18fb08cb0e747319c4e779a340ca7250a687403445547874768",
+  "baselineArtifactSha256": "fb0ce45e621803a141737f38e82070fb8fe383320d3f0207f8889f1f1c8386a0",
+  "restoredArtifactSha256": "fb0ce45e621803a141737f38e82070fb8fe383320d3f0207f8889f1f1c8386a0",
   "mutations": [
     {
       "name": "a game with a wrong prediction is won",
       "file": "src/challenge/scenario-game.ts",
-      "artifactSha256": "dab784c4b9dea8da19d8e8acb3f78d9e9afeddaca8ad74b318851de065547fbb",
+      "artifactSha256": "309208e32caed3b9c41e7f5c7e7439d79bf7bfc5f068177291dbed8ae124307a",
       "failedTest": "is won only when every prediction is right"
     },
     {
       "name": "a wrong prediction counts as right",
       "file": "src/challenge/scenario-game.ts",
-      "artifactSha256": "bd58de3476c7db86da7a2eda95cd2be3667d187cba2726fabc94d56b296e1142",
+      "artifactSha256": "8d1ddca74128dccee3581f2f08b5c34da5942f560a317a1c3bc3daf40af181ee",
       "failedTest": "is won only when every prediction is right"
     },
     {
       "name": "the nonce never repeats on the wire",
       "file": "src/challenge/who-reads-the-message.ts",
-      "artifactSha256": "45600398289698c7a03595d3356e0a6ae4b869c185bc891c6ea56aaa6d219849",
+      "artifactSha256": "163d245c5906e35c4a14400c7efcdb6eb734082716c53b8e9bb43a9adcf0d4ce",
       "failedTest": "reproduces every channel that was worked out by hand, with the real module"
     },
     {
       "name": "the sender always checks the identity key",
       "file": "src/challenge/who-reads-the-message.ts",
-      "artifactSha256": "b84f5310394df48112451802b93d039bf401cca81f6969d4f981ab044d0beeb7",
+      "artifactSha256": "daf6bc228ecc6cae23af1cc6aec7760578f31d48b0e9d201b79b246d6713339b",
       "failedTest": "reproduces every channel that was worked out by hand, with the real module"
     },
     {
       "name": "a repeated nonce is fatal even when the key changes",
       "file": "src/challenge/who-reads-the-message.ts",
-      "artifactSha256": "3690894545d2685be47e605cf32ee4386892478cc167666b7d58eabb39f044da",
+      "artifactSha256": "f200c2100cca4bb722b6237a6fb1fa476f660fc204331ff4fe9fab2899e20085",
       "failedTest": "reproduces every channel that was worked out by hand, with the real module"
     }
   ],

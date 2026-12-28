@@ -290,7 +290,7 @@ export const CONTRAST = `(() => {
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   };
   const bad = [];
-  for (const el of document.querySelectorAll('main *, .foot *, .masthead *')) {
+  for (const el of document.querySelectorAll('main *, #challenge *, .foot *, .masthead *')) {
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (!own) continue;
     const cs = getComputedStyle(el);

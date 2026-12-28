@@ -146,6 +146,26 @@ await r.run(() => withPage(async ({ ev, send, goto, logs, base }) => {
     check(`contrast: every text of the finished page meets WCAG AA (${name})`, faint.length === 0, faint.slice(0, 4).join(" | "));
     const joined = await ev(RUN_TOGETHER("#challenge *"));
     check(`no two fields of the panel render as one word (${name})`, joined.length === 0, joined.slice(0, 4).join(" | "));
+    // Fitting is not enough: the console's sticky column once slid over the panel.
+    // Scroll through all of it and ask the browser what is on top at each place.
+    const covered = await ev(`(() => {
+      const p = document.getElementById('challenge');
+      const bar = document.querySelector('.cl-topbar').getBoundingClientRect().height;
+      const top = p.getBoundingClientRect().top + scrollY, bad = [];
+      for (let y = 0; y < p.offsetHeight; y += 300) {
+        scrollTo({ top: top + y - bar - 60, behavior: 'instant' });
+        const b = p.getBoundingClientRect();
+        for (const part of [0.05, 0.2, 0.5, 0.95]) {
+          for (const line of [bar + 70, innerHeight / 2, innerHeight - 20]) {
+            if (line <= b.top || line >= b.bottom) continue;
+            const hit = document.elementFromPoint(b.left + b.width * part, line);
+            if (!p.contains(hit)) bad.push(y + ': ' + (hit?.className || hit?.tagName));
+          }
+        }
+      }
+      return bad;
+    })()`);
+    check(`layout: nothing covers the panel while it is read (${name})`, covered.length === 0, covered.slice(0, 4).join(" | "));
     await picture(`challenge-${width}`);
   }
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });

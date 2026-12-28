@@ -28,13 +28,15 @@
   --student-alarm-ink: var(--ink);
   --student-mono: var(--mono);
   --student-display: var(--sans);
-  grid-column: 1 / -1;
   min-width: 0;
+  margin: 1.5rem 0 0;
   scroll-margin-top: calc(var(--cl-bar-h) + 1rem);
   padding: clamp(1rem, 2vw, 1.5rem);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--panel);
 }
+/* Without the lab's WebAssembly module there is no panel, so there is no empty box either. */
+#challenge:empty { display: none; }
 #challenge details { padding: .8rem 1rem; }
 #challenge #student-trace { max-height: 20rem; overflow-y: auto; }
