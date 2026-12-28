@@ -156,6 +156,29 @@ await r.run(() => withPage(async ({ ev, goto, logs, base }) => {
              document.getElementById('lab-card').hidden;
     })()`), await ev(`location.hash`));
 
+  // "Skip to content" is a plain anchor, and it used to be read as a console
+  // address without a mode: from Explore, or from a later experiment, it put
+  // the reader back in the guided lab at experiment 1. It must move the focus
+  // and nothing else.
+  for (const [where, link] of [
+    ["Explore", "#m=e&c=100110&sp=1&k=x25519&a=chacha"],
+    ["experiment 3 at its debrief", "#m=g&s=3&st=r"],
+  ]) {
+    await goto(base + link);
+    const skipped = await ev(`(async () => {
+      const seen = () => JSON.stringify([location.hash, document.getElementById('mode-explore').getAttribute('aria-pressed'),
+        document.getElementById('lab-card').hidden, document.getElementById('lab-progress').textContent,
+        document.getElementById('lab-reveal').hidden]);
+      const before = seen();
+      const moved = new Promise((done) => addEventListener('hashchange', () => setTimeout(done), { once: true }));
+      document.querySelector('.cl-skip-link').click();
+      await moved;
+      return { before, after: seen(), focus: document.activeElement.id };
+    })()`);
+    check(`"Skip to content" keeps ${where} and its address, and moves the focus`,
+      skipped.before === skipped.after && skipped.focus === "app", JSON.stringify(skipped));
+  }
+
   // Two hand-picked links prove two links work. TEACHING.md hands a classroom
   // five URLs and invites instructors to write their own, so what matters is
   // that the encoding is lossless over the whole state space -- a dropped bit

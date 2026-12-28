@@ -2369,6 +2369,13 @@ function readHash() {
     restoring = false;
     return false;
   }
+  // A plain anchor, such as "Skip to content" (#app), names a place on the page
+  // and not a configuration. Reading it as one restarted the guided lab. Leave
+  // the console alone, and put its address back so a reload or a copy keeps it.
+  if (!raw.includes("=")) {
+    writeHash();
+    return false;
+  }
   const p = new URLSearchParams(raw);
 
   restoring = true;
