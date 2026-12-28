@@ -38,6 +38,39 @@ refs=$(grep -oE '(href|src)="[^"]+"' "$HTML" \
   | grep -vE '^(https?:|data:|mailto:|#|//)' \
   | sort -u || true)
 
+# The page's script is a file of its own in the published site. It must be there,
+# it must be the only one, and its name must match its contents.
+echo "--- the page's entry script ---"
+if entry=$(node "$ROOT/.github/page-entry.mjs" check); then
+  note "ok                $entry"
+  # Its imports resolve against assets/, so ../ is the site root here and not
+  # above it. They used to stand in the HTML and were checked there; none found
+  # would mean that this check no longer sees them.
+  entry_imports=$(grep -oE 'import\("[^"]+"\)' "$SITE/$entry" \
+    | sed -E 's/^import\("//; s/"\)$//' | sort -u || true)
+  if [ -z "$entry_imports" ]; then
+    note "NO IMPORTS        in $entry, which loads the module and the panel"
+    fail=1
+  fi
+  for ref in $entry_imports; do
+    target="$SITE/${ref#../}"
+    case "$ref" in
+      ../../*|../*/../*) target="" ;;
+      ../*) ;;
+      *) target="" ;;
+    esac
+    if [ -n "$target" ] && [ -e "$target" ]; then
+      note "ok                $ref"
+    else
+      note "MISSING           $ref, imported by $entry"
+      fail=1
+    fi
+  done
+else
+  note "MISSING           assets/index-<hash>.js -- run .github/build-panel.sh first"
+  fail=1
+fi
+
 # ES module imports resolve the same way and break the same way.
 imports=$(grep -oE 'import\("[^"]+"\)' "$HTML" \
   | sed -E 's/^import\("//; s/"\)$//' \

@@ -85,7 +85,7 @@ The rules of the game are in `panel/src/challenge/who-reads-the-message.ts`. Pyt
 
 **Python kit.** The panel links to `ablation-wire-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else. Its source is in [`panel/python/`](panel/python/), with its own [README](panel/python/README.md).
 
-**How it is built.** The page is still one HTML file without a JavaScript build. Only the panel has one: `.github/build-panel.sh` runs `npm ci` in `panel/`, builds the panel and copies the result into `web/`, next to the WebAssembly module. The lock file pins the shared panel to one commit and Pyodide to one version. None of the copied files is committed, and `check-artifact.sh` fails if one is missing. The npm packages in `panel/` are tools for the build. The page itself gets only the panel, the kit and Pyodide.
+**How it is built.** The source of the page is still one HTML file, and its script is not bundled. Only the panel has a JavaScript build: `.github/build-panel.sh` runs `npm ci` in `panel/`, builds the panel and copies the result into `web/`, next to the WebAssembly module. The same script then moves the page's own script into `web/assets/index-<hash>.js`, named after its contents. `.github/page-entry.mjs` does that. It changes only the import paths, and `node .github/page-entry.mjs join` puts the source page back before a commit. The lock file pins the shared panel to one commit and Pyodide to one version. None of the copied files is committed, and `check-artifact.sh` fails if one is missing. The npm packages in `panel/` are tools for the build. The page itself gets only the panel, the kit and Pyodide.
 
 **How it is checked.** On every push:
 
@@ -202,6 +202,7 @@ codetalker-wasm/     wasm-bindgen surface
 web/index.html       the ablation console
 web/pkg/             wasm-pack output, generated, not committed
 panel/               the Python Challenge: its source, rules and take-home kit
+.github/page-entry.mjs      the page's script, published as web/assets/index-<hash>.js
 .github/check-artifact.sh   the Pages artifact resolves without reaching outside itself
 ```
 
@@ -240,12 +241,13 @@ cargo deny check                             # supply chain
 cargo +nightly fuzz run deobfuscate          # the framing parser
 cargo +nightly fuzz run identity_verify --features pq   # the signature verifier
 wasm-pack build codetalker-wasm --target web --release --out-dir ../web/pkg
-.github/build-panel.sh                       # the Python Challenge, into web/
+.github/build-panel.sh                       # the Python Challenge and the published page, into web/
 .github/check-artifact.sh                    # the Pages artifact resolves
 node .github/checks/console.mjs              # drive the page in headless Chrome
 node .github/checks/challenge.mjs            # run Python in the Challenge
 node .github/checks/a11y.mjs                 # contrast, keyboard, zoom, screen reader
 node .github/checks/links.mjs                # every internal link in the docs resolves
+node .github/page-entry.mjs join             # the source page again, before a commit
 cargo llvm-cov -p codetalker-core --no-default-features --features classical,pq \
   --summary-only                             # coverage; CI floors this at 80%
 ```

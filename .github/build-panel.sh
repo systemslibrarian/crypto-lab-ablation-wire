@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build the Python Challenge and copy it into web/, next to web/pkg.
+# Build the Python Challenge and copy it into web/, next to web/pkg, and give the
+# page its published form.
 #
 # `npm ci` installs exactly what panel/package-lock.json names: the shared
 # Challenge panel at one commit, and through it the npm package `pyodide`,
@@ -28,5 +29,9 @@ version="$(node -p "require('$PANEL/node_modules/pyodide/package.json').version"
 for name in pyodide.asm.wasm python_stdlib.zip; do
   cmp "$PANEL/node_modules/pyodide/$name" "$SITE/pyodide/$name"
 done
+# The page's own script becomes assets/index-<hash>.js, unchanged but for its
+# import paths. Here rather than in the workflow, so that both jobs get it.
+node "$ROOT/.github/page-entry.mjs" split
+
 echo "Challenge panel copied into web/, with Pyodide $version from the pinned npm package:"
 du -sh "$SITE/challenge" "$SITE/pyodide" "$SITE/ablation-wire-python-kit.zip"

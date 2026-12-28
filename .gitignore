@@ -17,6 +17,10 @@
 /web/challenge
 /web/pyodide
 /web/ablation-wire-python-kit.zip
+
+# The page's script, cut out of web/index.html by the same build. The source is
+# the page: `node .github/page-entry.mjs join` puts it back before a commit.
+/web/assets
 __pycache__/
 
 # ACVP vectors, fetched rather than vendored. See tests/kat.rs for why the test

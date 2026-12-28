@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { connect } from './harness.mjs';
+import { entryOf, join, split } from '../page-entry.mjs';
 
 const page = { type: 'page', webSocketDebuggerUrl: 'ws://fixture/' };
 const fetchImpl = async () => ({ ok: true, json: async () => [page] });
@@ -66,3 +68,42 @@ for (const [name, response, expected] of [
     await assert.rejects(connect(1, {...options(socket(good)), fetchImpl:async()=>response}), expected);
   });
 }
+
+// ------------------------------------------------ the page's entry script
+// The browser checks drive the published page. These hold what they cannot see:
+// that it is the source page and nothing else, and that a wrong one is refused.
+const committed = execFileSync('git', ['show', 'HEAD:web/index.html'],
+  { cwd: new URL('../../', import.meta.url), encoding: 'utf8', maxBuffer: 1 << 26 });
+
+test('the committed page is the source page', () => {
+  assert.equal(entryOf(committed), null, 'run: node .github/page-entry.mjs join, then commit');
+});
+test('the published page leads back to the source, byte for byte', () => {
+  const made = split(committed);
+  assert.match(made.name, /^assets\/index-[0-9a-f]{12}\.js$/);
+  assert.equal(entryOf(made.html), made.name);
+  assert.ok(!made.html.includes('<script type="module">'), 'no script of its own is left in the page');
+  assert.equal(join(made.html, made.code), committed);
+  const body = committed.split('<script type="module">')[1].split('</script>')[0];
+  assert.equal(made.code.replaceAll('import("../', 'import("./'), body);
+  assert.deepEqual([...made.code.matchAll(/import\("([^"]+)"\)/g)].map((m) => m[1]),
+    ['../pkg/codetalker_wasm.js', '../challenge/panel.js']);
+});
+test('an entry script that does not match its name is refused', () => {
+  const made = split(committed);
+  assert.throws(() => join(made.html, made.code + '\n'), /does not hold the contents/);
+});
+for (const [name, body, expected] of [
+  ['a static import', 'import x from "./a.js";\nimport("./b.js");', /only import/],
+  ['import.meta', 'import("./b.js"); import.meta.url;', /only import/],
+  ['a computed import', 'import("./b.js"); import(name);', /plain string/],
+  ['an import from another place', 'import("/b.js");', /does not start with/],
+  ['no import at all', 'let a = 1;', /imports nothing/],
+]) {
+  test(name + ' in the page is refused, not published', () => {
+    assert.throws(() => split(`<script type="module">${body}</script>`), expected);
+  });
+}
+test('a page with two scripts of its own is refused', () => {
+  assert.throws(() => split('<script type="module">import("./a.js")</script>'.repeat(2)), /found 2/);
+});
