@@ -264,6 +264,52 @@ export const RUN_TOGETHER = (roots) => `(() => {
   return out;
 })()`;
 
+/* WCAG 2.1 relative luminance and contrast, over every element that carries its
+   own text rather than a hand-picked selector list. An audit that looks only
+   where trouble is expected is an audit of expectations: the first pass of this
+   check used a list of twenty selectors and passed while `--ink-3` was under AA
+   on half the page. */
+export const CONTRAST = `(() => {
+  const lum = (c) => {
+    const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map(Number).map((v) => {
+      v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  // Walk up for the first painted background: an element with a transparent
+  // background is drawn on whatever is behind it, not on white.
+  const bgOf = (el) => {
+    for (let e = el; e; e = e.parentElement) {
+      const b = getComputedStyle(e).backgroundColor;
+      if (b && !/rgba\\(0, 0, 0, 0\\)|transparent/.test(b)) return b;
+    }
+    return getComputedStyle(document.body).backgroundColor || 'rgb(255,255,255)';
+  };
+  const ratio = (el) => {
+    const a = lum(getComputedStyle(el).color), b = lum(bgOf(el));
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  };
+  const bad = [];
+  for (const el of document.querySelectorAll('main *, .foot *, .masthead *')) {
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!own) continue;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') continue;
+    // The dump is aria-hidden and its colours are a legend, not prose; the
+    // legend keys naming those colours are checked like everything else.
+    if (el.closest('[aria-hidden="true"], .hexdump')) continue;
+    const px = parseFloat(cs.fontSize);
+    const large = px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight, 10) >= 700);
+    const need = large ? 3 : 4.5;
+    const got = ratio(el);
+    if (got < need) {
+      bad.push((el.className || el.tagName) + ' ' + got.toFixed(2) + ' < ' + need +
+               ' :: ' + el.textContent.trim().slice(0, 30));
+    }
+  }
+  return bad;
+})()`;
+
 /** Report, and remember whether anything failed. */
 export function reporter(title) {
   const rows = [];

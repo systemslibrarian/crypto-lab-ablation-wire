@@ -11,7 +11,7 @@
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { withPage, reporter, RUN_TOGETHER } from "./harness.mjs";
+import { withPage, reporter, CONTRAST, RUN_TOGETHER } from "./harness.mjs";
 
 const r = reporter("challenge");
 const program = (path) => readFile(new URL(`../../panel/python/${path}`, import.meta.url), "utf8");
@@ -142,6 +142,8 @@ await r.run(() => withPage(async ({ ev, send, goto, logs, base }) => {
       return p.scrollWidth <= p.clientWidth + 1 &&
              document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
     })()`));
+    const faint = await ev(CONTRAST);
+    check(`contrast: every text of the finished page meets WCAG AA (${name})`, faint.length === 0, faint.slice(0, 4).join(" | "));
     const joined = await ev(RUN_TOGETHER("#challenge *"));
     check(`no two fields of the panel render as one word (${name})`, joined.length === 0, joined.slice(0, 4).join(" | "));
     await picture(`challenge-${width}`);

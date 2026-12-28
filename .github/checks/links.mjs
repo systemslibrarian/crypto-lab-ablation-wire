@@ -22,6 +22,10 @@ const root = new URL("../../", import.meta.url).pathname;
 const SITE = "https://systemslibrarian.github.io/crypto-lab-ablation-wire/";
 const BLOB = "https://github.com/systemslibrarian/crypto-lab-ablation-wire/blob/main/";
 
+// Built by .github/build-panel.sh and never committed, so it is absent from a
+// plain checkout. `check-artifact.sh` requires it in the built site instead.
+const GENERATED = new Set([join(root, "web/challenge/panel.css")]);
+
 const rows = [];
 const fail = (where, link, why) => rows.push({ where, link, why });
 
@@ -85,6 +89,7 @@ async function checkTarget(where, raw) {
     path = resolve(root, dirname(where), target || where);
   }
 
+  if (GENERATED.has(path)) return;
   if (!(await exists(path))) return fail(where, raw, "no such file");
   if (frag && path.endsWith(".md")) {
     const body = await read(path);
