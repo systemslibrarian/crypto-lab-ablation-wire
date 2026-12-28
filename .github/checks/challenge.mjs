@@ -94,10 +94,11 @@ await r.run(() => withPage(async ({ ev, send, goto, logs, base }) => {
     addEventListener('hashchange', () => setTimeout(done), { once: true });
     ${action};
   })`);
-  const atChallenge = `location.hash === '#challenge' && (() => {
+  const inView = `(() => {
     const top = document.querySelector('#challenge h2').getBoundingClientRect().top;
     return top > 0 && top < innerHeight;
   })()`;
+  const atChallenge = `location.hash === '#challenge' && ${inView}`;
 
   // ------------------------------------------------------- before any run
   // Noted when the HTML is parsed: the panel, which comes later, must not be what adds it.
@@ -165,6 +166,28 @@ await r.run(() => withPage(async ({ ev, send, goto, logs, base }) => {
     await until(atChallenge, 10, "the callout to open the panel");
     check(`the callout, from the ${from} mode, opens the Challenge in the full console`, (await mode()) === "explore", await mode());
   }
+  // The strip keeps the console's own address, so no hashchange switches the mode for it.
+  for (const from of ["guided", "explore"]) {
+    await blank();
+    await goto(base);
+    await until(`!!document.querySelector('#challenge h2')`, 20, "the panel");
+    await ev(`document.getElementById('mode-${from}').click()`);
+    const before = await mode();
+    await ev(`document.querySelector('.exhibit-strip-item[href="#challenge"]').click()`);
+    await until(inView, 10, "the strip to open the panel");
+    check(`the strip's Challenge link, from the ${from} mode, opens it in the full console`,
+      before === from && (await mode()) === "explore", `${before}, then ${await mode()}`);
+    check(`the strip's Challenge link, from the ${from} mode, moves the focus and keeps the console's address`,
+      await ev(`document.activeElement.id === 'challenge' && location.hash.startsWith('#m=e&')`), await ev(`location.hash`));
+  }
+  await ev(`document.querySelector('.exhibit-strip-item[href="#lab-card"]').click()`);
+  check("the strip's other links leave the mode alone", (await mode()) === "explore", await mode());
+  // A new link to the Challenge fails here until it is tested above.
+  const routes = await ev(`[...document.querySelectorAll('a[href]')]
+    .filter((a) => a.pathname === location.pathname && /^#(challenge|student-adversary|attack-challenge|share=.*)$/.test(a.hash))
+    .map((a) => a.closest('.challenge-callout, .exhibit-strip')?.className ?? a.outerHTML)`);
+  check("the callout and the strip hold the only links to the Challenge",
+    routes.join() === "challenge-callout,exhibit-strip", routes.join(" | "));
   await ev(`document.getElementById('mode-guided').click()`);
   check("the guided lab can be chosen again after the Challenge", (await mode()) === "guided" &&
     /^#m=g&s=1&/.test(await ev(`location.hash`)), await ev(`location.hash`));
@@ -189,39 +212,45 @@ await r.run(() => withPage(async ({ ev, send, goto, logs, base }) => {
     (await text("student-worked-code")) === SOLUTION);
 
   // ------------------------------------------------- the finished panel
-  for (const [width, name] of [[1280, "desktop"], [390, "phone"], [320, "small phone"]]) {
-    await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 500 });
-    await new Promise((done) => setTimeout(done, 300));
-    check(`layout: the finished panel fits a ${name} screen`, await ev(`(() => {
-      const p = document.getElementById('challenge');
-      return p.scrollWidth <= p.clientWidth + 1 &&
-             document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
-    })()`));
-    const faint = await ev(CONTRAST);
-    check(`contrast: every text of the finished page meets WCAG AA (${name})`, faint.length === 0, faint.slice(0, 4).join(" | "));
-    const joined = await ev(RUN_TOGETHER("#challenge *"));
-    check(`no two fields of the panel render as one word (${name})`, joined.length === 0, joined.slice(0, 4).join(" | "));
-    // Fitting is not enough: the console's sticky column once slid over the panel.
-    // Scroll through all of it and ask the browser what is on top at each place.
-    const covered = await ev(`(() => {
-      const p = document.getElementById('challenge');
-      const bar = document.querySelector('.cl-topbar').getBoundingClientRect().height;
-      const top = p.getBoundingClientRect().top + scrollY, bad = [];
-      for (let y = 0; y < p.offsetHeight; y += 300) {
-        scrollTo({ top: top + y - bar - 60, behavior: 'instant' });
-        const b = p.getBoundingClientRect();
-        for (const part of [0.05, 0.2, 0.5, 0.95]) {
-          for (const line of [bar + 70, innerHeight / 2, innerHeight - 20]) {
-            if (line <= b.top || line >= b.bottom) continue;
-            const hit = document.elementFromPoint(b.left + b.width * part, line);
-            if (!p.contains(hit)) bad.push(y + ': ' + (hit?.className || hit?.tagName));
+  // A link opens the Challenge in Explore, and a reader can go back to the guided lab beside it.
+  for (const from of ["explore", "guided"]) {
+    await ev(`document.getElementById('mode-${from}').click()`);
+    check(`layout: the finished panel is there in the ${from} mode`,
+      (await mode()) === from && (await text("student-wins")) === "10", await mode());
+    for (const [width, name] of [[1280, "desktop"], [390, "phone"], [320, "small phone"]]) {
+      await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 500 });
+      await new Promise((done) => setTimeout(done, 300));
+      check(`layout: the finished panel fits a ${name} screen (${from})`, await ev(`(() => {
+        const p = document.getElementById('challenge');
+        return p.scrollWidth <= p.clientWidth + 1 &&
+               document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
+      })()`));
+      const faint = await ev(CONTRAST);
+      check(`contrast: every text of the finished page meets WCAG AA (${name}, ${from})`, faint.length === 0, faint.slice(0, 4).join(" | "));
+      const joined = await ev(RUN_TOGETHER("#challenge *"));
+      check(`no two fields of the panel render as one word (${name}, ${from})`, joined.length === 0, joined.slice(0, 4).join(" | "));
+      // Fitting is not enough: the console's sticky column once slid over the panel.
+      // Scroll through all of it and ask the browser what is on top at each place.
+      const covered = await ev(`(() => {
+        const p = document.getElementById('challenge');
+        const bar = document.querySelector('.cl-topbar').getBoundingClientRect().height;
+        const top = p.getBoundingClientRect().top + scrollY, bad = [];
+        for (let y = 0; y < p.offsetHeight; y += 300) {
+          scrollTo({ top: top + y - bar - 60, behavior: 'instant' });
+          const b = p.getBoundingClientRect();
+          for (const part of [0.05, 0.2, 0.5, 0.95]) {
+            for (const line of [bar + 70, innerHeight / 2, innerHeight - 20]) {
+              if (line <= b.top || line >= b.bottom) continue;
+              const hit = document.elementFromPoint(b.left + b.width * part, line);
+              if (!p.contains(hit)) bad.push(y + ': ' + (hit?.className || hit?.tagName));
+            }
           }
         }
-      }
-      return bad;
-    })()`);
-    check(`layout: nothing covers the panel while it is read (${name})`, covered.length === 0, covered.slice(0, 4).join(" | "));
-    await picture(`challenge-${width}`);
+        return bad;
+      })()`);
+      check(`layout: nothing covers the panel while it is read (${name}, ${from})`, covered.length === 0, covered.slice(0, 4).join(" | "));
+      await picture(`challenge-${width}-${from}`);
+    }
   }
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   check("nothing on the page or in the runs wrote an error to the console", logs.length === 0, logs.slice(0, 3).join(" | "));

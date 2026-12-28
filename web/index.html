@@ -1538,6 +1538,9 @@ python3 -m http.server -d web 8080</pre>
         var target = document.getElementById(link.getAttribute('href').slice(1));
         if (!target) return;
         event.preventDefault();
+        // The Challenge belongs to the full console, as it does for a link in the address
+        // bar. Switch first: the guided lab leaves the page and the Challenge moves up.
+        if (target.id === 'challenge') document.getElementById('mode-explore').click();
         // The guided-lab card is hidden in Explore mode; land on the console instead.
         if (!target.getClientRects().length) target = document.getElementById('console');
         if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
