@@ -291,6 +291,31 @@ await r.run(() => withPage(async ({ ev, send, goto, logs, base }) => {
     (await text("student-completed")) === "0" &&
     await ev(`performance.getEntriesByType('resource').every((e) => !e.name.includes('/pyodide/'))`));
 
+  // The same link in a page that is already open: the address changes and nothing reloads.
+  const shared = new URL(link).hash;
+  const says = () => ev(`document.getElementById('student-share-status').textContent`);
+  await blank();
+  await goto(base);
+  await until(`!!document.querySelector('#challenge h2')`, 20, "the panel");
+  await ev(`(() => { location.hash = ${JSON.stringify(shared)}; })()`);
+  await until(`document.getElementById('student-code').value === ${JSON.stringify(CONTROL)}`, 10, "the shared program in an open page");
+  check("a shared link opened in an open page loads its program and does not run it",
+    (await says()).includes("It has not been run") && (await text("student-attempted")) === "0" && (await mode()) === "explore", await says());
+  await ev(`(() => {
+    const code = document.getElementById('student-code');
+    code.value = ${JSON.stringify("# my own line\n" + CONTROL)};
+    code.dispatchEvent(new Event('input', { bubbles: true }));
+    location.hash = '#share=not-really-base64!!';
+  })()`);
+  await until(`/damaged/.test(document.getElementById('student-share-status').textContent)`, 10, "the damaged link's notice");
+  await ev(`(() => { location.hash = ${JSON.stringify(shared)}; })()`);
+  await until(`!document.getElementById('student-share-load').hidden`, 10, "the offer");
+  check("a shared link never replaces the reader's own program by itself",
+    (await ev(`document.getElementById('student-code').value.startsWith('# my own line')`)) && (await says()).includes("Your own program is still in the editor"), await says());
+  await ev(`document.getElementById('student-share-load').click()`);
+  check("the reader can then load it, and it still does not run",
+    (await ev(`document.getElementById('student-code').value === ${JSON.stringify(CONTROL)}`)) && (await text("student-attempted")) === "0");
+
   // --------------------------------------------------- without the module
   await send("Network.setBlockedURLs", { urls: ["*/pkg/*"] });
   await blank();
